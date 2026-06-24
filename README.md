@@ -3,7 +3,7 @@
 An immersive 3D scroll experience: not a website *with* 3D elements, but a 3D
 world that *contains* the invitation. Guests scroll through a night sky of
 floating Islamic geometry and golden particle constellations, with the signature
-hero moment of a golden envelope unfolding to reveal the invitation.
+hero moment of an ornate golden mihrab arch framing the couple's names.
 
 > **Status — Pass 1 (Foundation + Hero).** The full project, the 3D-scroll
 > architecture, and the three rule systems below are complete, and **Section 1
@@ -61,7 +61,7 @@ One typed table assigning every scene layer a world-space **Z** and a parallax
 | Layer | Z | Speed× |
 |---|---|---|
 | Foreground particles | 0 | 1.0 |
-| Hero envelope | −2 | 1.0 |
+| Hero arch | −2 | 1.0 |
 | Mosque dome | −6 | 0.6 |
 | Star layers A/B/C | −10 / −18 / −30 | 0.4 / 0.25 / 0.12 |
 | Crescent backdrop | −12 | 0.3 |

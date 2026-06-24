@@ -27,8 +27,8 @@ export const DEPTH = {
   /** Foreground gold dust — closest, full speed. Present across sections. */
   particles: { z: 0, speed: 1.0, section: 'all' },
 
-  /** Hero envelope — just behind the particles; shrinks on camera pull-back. */
-  envelope: { z: -2, speed: 1.0, section: 'hero' },
+  /** Hero mihrab arch — just behind the particles; recedes on camera pull-back. */
+  arch: { z: -2, speed: 1.0, section: 'hero' },
 
   /** Floating mosque dome — mid distance. */
   dome: { z: -6, speed: 0.6, section: 'event-details' },

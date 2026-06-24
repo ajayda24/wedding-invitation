@@ -1,15 +1,15 @@
 /**
  * HeroWorld — the hero's 3D, rendered directly into the single persistent
- * canvas (no drei <View>, no scissor tracking). The golden envelope unfolds on
- * load inside a field of gold dust, lit by a procedural (network-free)
+ * canvas (no drei <View>, no scissor tracking). The golden mihrab arch reveals
+ * on load inside a field of gold dust, lit by a procedural (network-free)
  * environment. A ScrollTrigger pulls the camera back across the hero's scroll
- * range so the envelope recedes; the canvas itself fades out past the hero
+ * range so the arch recedes; the canvas itself fades out past the hero
  * (handled in SceneCanvas), so this content never bleeds behind later sections.
  */
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import Envelope from './Envelope';
+import MihrabArch from './MihrabArch';
 import GoldParticles from './GoldParticles';
 import { CAMERA } from '../config/depthMap';
 import { gsap, ScrollTrigger } from '../config/gsap';
@@ -54,18 +54,25 @@ export default function HeroWorld() {
     <>
       <CameraPullback />
 
-      {/* Lighting — a touch brighter on ivory so the gold envelope reads well. */}
-      <ambientLight intensity={isDark ? 0.35 : 0.7} />
+      {/* Lighting — a touch brighter on ivory so the gold arch reads well.
+          A frontal key keeps the flat arch band from going dark at its edges. */}
+      <ambientLight intensity={isDark ? 0.4 : 0.75} />
       <directionalLight
-        position={[4, 6, 5]}
-        intensity={isDark ? 1.6 : 2.1}
+        position={[3, 5, 6]}
+        intensity={isDark ? 1.8 : 2.2}
         color="#fff4d6"
       />
       <pointLight
-        position={[-5, -2, 3]}
-        intensity={isDark ? 30 : 18}
+        position={[-4, -1, 4]}
+        intensity={isDark ? 26 : 16}
         color="#d4af37"
-        distance={20}
+        distance={22}
+      />
+      <pointLight
+        position={[4, 2, 4]}
+        intensity={isDark ? 18 : 12}
+        color="#f3d98b"
+        distance={22}
       />
 
       {/* Procedural env map (built from lightformers — no network fetch). */}
@@ -76,9 +83,13 @@ export default function HeroWorld() {
       </Environment>
 
       <GoldParticles theme={theme} />
-      {/* Smaller + lifted on mobile so it's fully visible up top with the
-          names clear below (avoids clipping the card on narrow screens). */}
-      <Envelope scale={isMobile ? 0.45 : 0.62} posY={isMobile ? 1.0 : 0.95} />
+      {/* Pointed mihrab arch framing the names. Smaller on mobile so the full
+          arch stays on-screen (narrow viewports clip a wide arch otherwise). */}
+      <MihrabArch
+        theme={theme}
+        scale={isMobile ? 0.95 : 1.3}
+        posY={isMobile ? 0.62 : 0.45}
+      />
     </>
   );
 }
