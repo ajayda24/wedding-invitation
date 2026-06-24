@@ -34,7 +34,7 @@ export default function Hero() {
     <Section id="hero">
       <div
         ref={overlayRef}
-        className="pointer-events-none mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-end px-6 pb-[12vh] text-center"
+        className="pointer-events-none mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center justify-end px-6 pb-[10vh] text-center"
       >
         <p
           data-reveal

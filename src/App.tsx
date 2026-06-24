@@ -1,18 +1,17 @@
 /**
- * App — assembles the smooth-scroll wrapper, the persistent canvas, and the six
- * sections. ScrollSmoother owns inertial scrolling; we forward its progress into
- * the scroll store so 3D scenes can react. Observer normalises wheel/touch.
+ * App — assembles the scroll system, the persistent canvas, and the six
+ * sections.
+ *
+ * Scrolling: ScrollSmoother (inertial) is used on DESKTOP only. On touch
+ * devices it hijacks/normalises native scrolling and feels laggy, so phones use
+ * plain native scrolling and we forward window scroll into the scroll store so
+ * the 3D (canvas fade + camera pull-back) still reacts. ScrollTrigger works
+ * with either path.
  */
 import { useEffect, useRef } from 'react';
 import { Leva } from 'leva';
-import {
-  registerGsap,
-  gsap,
-  ScrollSmoother,
-  ScrollTrigger,
-  Observer,
-  OBSERVER,
-} from './config/gsap';
+import { registerGsap, gsap, ScrollSmoother, ScrollTrigger } from './config/gsap';
+import { isCoarsePointer } from './config/device';
 import { setScrollProgress } from './hooks/useScrollProgress';
 import SceneCanvas from './three/SceneCanvas';
 import ThemeToggle from './components/ThemeToggle';
@@ -30,27 +29,49 @@ export default function App() {
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const touch = isCoarsePointer();
+
+    // --- Touch / mobile: native scrolling, no smoother. ---
+    if (touch) {
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const y = window.scrollY;
+        setScrollProgress(max > 0 ? y / max : 0, y);
+      };
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      };
+      update();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', update);
+      return () => {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', update);
+      };
+    }
+
+    // --- Desktop: GSAP ScrollSmoother for inertial wheel scrolling. ---
+    document.documentElement.classList.add('smooth-scroll');
     const ctx = gsap.context(() => {
       const smoother = ScrollSmoother.create({
         wrapper: wrapperRef.current!,
         content: contentRef.current!,
         smooth: 1.2,
         effects: true,
-        normalizeScroll: true, // unify mobile address-bar / touch scrolling
         onUpdate: (self) => setScrollProgress(self.progress, self.scrollTop()),
       });
-
-      // Observer: make wheel + touch-swipe + pointer-drag feed identical deltas.
-      // (Kept passive here — sections opt in to gesture handlers as needed.)
-      Observer.create({
-        target: window,
-        ...OBSERVER,
-      });
-
       return () => smoother.kill();
     });
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      document.documentElement.classList.remove('smooth-scroll');
+    };
   }, []);
 
   // Recompute ScrollTrigger positions after fonts/images settle.

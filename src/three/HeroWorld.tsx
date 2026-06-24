@@ -14,6 +14,7 @@ import GoldParticles from './GoldParticles';
 import { CAMERA } from '../config/depthMap';
 import { gsap, ScrollTrigger } from '../config/gsap';
 import { useTheme } from '../hooks/useTheme';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 /** Drives camera.z back over the hero's scroll range (uses the canvas camera). */
 function CameraPullback() {
@@ -47,6 +48,7 @@ function CameraPullback() {
 export default function HeroWorld() {
   const theme = useTheme();
   const isDark = theme === 'dark';
+  const isMobile = useIsMobile();
 
   return (
     <>
@@ -74,7 +76,9 @@ export default function HeroWorld() {
       </Environment>
 
       <GoldParticles theme={theme} />
-      <Envelope />
+      {/* Smaller + lifted on mobile so it's fully visible up top with the
+          names clear below (avoids clipping the card on narrow screens). */}
+      <Envelope scale={isMobile ? 0.45 : 0.62} posY={isMobile ? 1.0 : 0.95} />
     </>
   );
 }

@@ -22,7 +22,14 @@ const CARD_W = BODY_W - 0.34;
 const CARD_H = BODY_H - 0.18;
 const CARD_RISE = BODY_H * 0.78;
 
-export default function Envelope() {
+type EnvelopeProps = {
+  /** Overall scale of the envelope (smaller on mobile). */
+  scale?: number;
+  /** World Y position (lifted higher on mobile to clear the hero text). */
+  posY?: number;
+};
+
+export default function Envelope({ scale = 0.62, posY = 0.95 }: EnvelopeProps) {
   const flapRef = useRef<THREE.Group>(null);
   const cardRef = useRef<THREE.Group>(null);
 
@@ -76,7 +83,7 @@ export default function Envelope() {
   }, []);
 
   return (
-    <group position={[0, 0.95, 0]} scale={0.62}>
+    <group position={[0, posY, 0]} scale={scale}>
       {/* Envelope back panel. */}
       <mesh position={[0, 0, -0.06]}>
         <boxGeometry args={[BODY_W, BODY_H, 0.06]} />
