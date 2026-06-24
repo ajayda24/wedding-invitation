@@ -1,71 +1,14 @@
 /**
- * Section 1 — Hero.
- * 3D: sealed golden envelope that unfolds on load, wrapped in slowly drifting
- *     gold dust, lit by a procedural (network-free) environment.
- * Scroll: a ScrollTrigger pulls the camera back across the hero's scroll range
- *     so the envelope recedes into the night sky (range from the depth map).
- * Overlay: Bismillah (Amiri) → names (Cormorant) → countdown.
+ * Section 1 — Hero (HTML overlay).
+ * The 3D (unfolding golden envelope + gold dust) is rendered behind the page in
+ * the persistent canvas (three/HeroWorld.tsx). Here we lay the invitation text
+ * over it: Bismillah (Amiri) → names (Cormorant) → countdown.
  */
 import { useEffect, useRef } from 'react';
-import { useThree } from '@react-three/fiber';
-import { PerspectiveCamera, Environment, Lightformer } from '@react-three/drei';
 import Section from './Section';
-import Envelope from '../three/Envelope';
-import GoldParticles from '../three/GoldParticles';
 import CountdownTimer from '../components/CountdownTimer';
 import { content } from '../data/content';
-import { CAMERA } from '../config/depthMap';
-import { gsap, ScrollTrigger, EASE, DURATION } from '../config/gsap';
-
-/** Drives camera.z back over the hero's scroll range (ScrollTrigger, scrubbed). */
-function HeroCameraRig() {
-  const camera = useThree((s) => s.camera);
-
-  useEffect(() => {
-    const { from, to } = CAMERA.heroPullback;
-    // Defer one frame so ScrollSmoother (created in App's effect) is live first.
-    let st: ScrollTrigger | undefined;
-    const raf = requestAnimationFrame(() => {
-      st = ScrollTrigger.create({
-        trigger: '#hero',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: 1,
-        onUpdate: (self) => {
-          camera.position.z = gsap.utils.interpolate(from, to, self.progress);
-        },
-      });
-    });
-    return () => {
-      cancelAnimationFrame(raf);
-      st?.kill();
-    };
-  }, [camera]);
-
-  return null;
-}
-
-function HeroScene() {
-  return (
-    <>
-      <PerspectiveCamera makeDefault position={[0, 0, CAMERA.start]} fov={CAMERA.fov} />
-      <HeroCameraRig />
-
-      {/* Lighting + a procedural env map (built from lightformers, no network). */}
-      <ambientLight intensity={0.35} />
-      <directionalLight position={[4, 6, 5]} intensity={1.6} color="#fff4d6" />
-      <pointLight position={[-5, -2, 3]} intensity={30} color="#d4af37" distance={20} />
-      <Environment resolution={256}>
-        <Lightformer intensity={2} position={[0, 3, 4]} scale={[6, 3, 1]} color="#f3d98b" />
-        <Lightformer intensity={1} position={[-4, 0, 2]} scale={[3, 6, 1]} color="#7a6cff" />
-        <Lightformer intensity={1} position={[4, -1, 2]} scale={[3, 6, 1]} color="#ffd27a" />
-      </Environment>
-
-      <GoldParticles />
-      <Envelope />
-    </>
-  );
-}
+import { gsap, EASE, DURATION } from '../config/gsap';
 
 export default function Hero() {
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -88,32 +31,40 @@ export default function Hero() {
   }, []);
 
   return (
-    <Section id="hero" scene={<HeroScene />}>
+    <Section id="hero">
       <div
         ref={overlayRef}
-        className="pointer-events-none mx-auto flex max-w-3xl flex-col items-center px-6 text-center"
+        className="pointer-events-none mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-end px-6 pb-[12vh] text-center"
       >
         <p
           data-reveal
-          className="font-arabic text-2xl sm:text-4xl text-gold-light text-glow-gold"
+          className="font-arabic text-2xl sm:text-4xl text-goldink text-glow-gold dark:text-gold-light"
           dir="rtl"
         >
           {content.bismillah}
         </p>
-        <p data-reveal className="mt-3 text-xs sm:text-sm tracking-[0.3em] uppercase text-gold/60">
+        <p
+          data-reveal
+          className="mt-3 text-xs sm:text-sm tracking-[0.3em] uppercase text-goldink/70 dark:text-gold/60"
+        >
           {content.couple.invitePrefix}
         </p>
 
         <h1
           data-reveal
-          className="mt-6 font-serif text-5xl sm:text-7xl md:text-8xl text-[#f6efe0] leading-tight"
+          className="mt-6 font-serif text-5xl sm:text-7xl md:text-8xl leading-tight text-ink-800 dark:text-[#f6efe0]"
         >
           {content.couple.bride}
-          <span className="mx-3 text-gold align-middle text-3xl sm:text-5xl">&amp;</span>
+          <span className="mx-3 align-middle text-3xl sm:text-5xl text-goldink dark:text-gold">
+            &amp;
+          </span>
           {content.couple.groom}
         </h1>
 
-        <p data-reveal className="mt-4 text-sm sm:text-base tracking-[0.2em] text-gold/80">
+        <p
+          data-reveal
+          className="mt-4 text-sm sm:text-base tracking-[0.2em] text-ink-700 dark:text-gold/80"
+        >
           {content.weddingDateLabel}
         </p>
 
@@ -123,7 +74,7 @@ export default function Hero() {
 
         <span
           data-reveal
-          className="mt-14 text-[11px] uppercase tracking-[0.35em] text-gold/50 animate-pulse"
+          className="mt-14 animate-pulse text-[11px] uppercase tracking-[0.35em] text-goldink/60 dark:text-gold/50"
         >
           Scroll to begin
         </span>

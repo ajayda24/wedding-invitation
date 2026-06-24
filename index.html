@@ -4,8 +4,19 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#05060f" />
+    <meta name="theme-color" content="#fbf7ee" />
     <title>Aisha & Yusuf — Wedding Invitation</title>
+
+    <!-- No-flash theme init: apply saved theme (default light) before first paint. -->
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('wedding-theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Google Fonts: Cormorant Garamond (display), DM Sans (UI), Amiri (Arabic) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

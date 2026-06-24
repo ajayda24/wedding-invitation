@@ -1,27 +1,15 @@
 /**
  * Section 6 — RSVP. (SCAFFOLD)
- * Placeholder scene: a slowly rotating wireframe torus standing in for the
- * crescent moon backdrop. Overlay: a dark glass form (non-submitting stub).
+ * HTML overlay: a glass form (non-submitting stub).
  *
- * TODO(next pass): bespoke crescent moon mesh; GSAP gold underline expanding
- * left→right on field focus; real submit handler; R3F points confetti burst on
- * success (PARTICLE_COUNT.confetti).
+ * TODO(next pass): crescent moon mesh in the scroll-driven scene; GSAP gold
+ * underline expanding left→right on field focus; real submit handler; R3F
+ * points confetti burst on success (PARTICLE_COUNT.confetti).
  */
 import { useRef, type FormEvent } from 'react';
 import Section from './Section';
-import BasicRig from '../three/BasicRig';
-import RotatingWire from '../three/RotatingWire';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { content } from '../data/content';
-import { DEPTH } from '../config/depthMap';
-
-function Scene() {
-  return (
-    <BasicRig>
-      <RotatingWire shape="torus" color="#f3d98b" scale={1.4} z={DEPTH.crescent.z + 8} />
-    </BasicRig>
-  );
-}
 
 export default function Rsvp() {
   const ref = useRef<HTMLDivElement>(null);
@@ -32,14 +20,19 @@ export default function Rsvp() {
     // TODO(next pass): wire submission + success particle burst.
   };
 
+  const fieldClass =
+    'w-full border-0 border-b bg-transparent px-1 py-2 focus:outline-none ' +
+    'border-goldink/30 text-ink-800 placeholder:text-ink-700/40 focus:border-goldink ' +
+    'dark:border-gold/30 dark:text-[#f6efe0] dark:placeholder:text-[#f6efe0]/40 dark:focus:border-gold';
+
   return (
-    <Section id="rsvp" scene={<Scene />}>
+    <Section id="rsvp">
       <div ref={ref} className="mx-auto w-full max-w-xl px-6">
         <div data-reveal className="glass rounded-3xl p-8 sm:p-10">
-          <h2 className="text-center font-serif text-4xl sm:text-5xl text-gold-light text-glow-gold">
+          <h2 className="text-center font-serif text-4xl sm:text-5xl text-goldink text-glow-gold dark:text-gold-light">
             {content.rsvp.heading}
           </h2>
-          <p className="mt-2 text-center text-sm tracking-[0.15em] text-gold/70">
+          <p className="mt-2 text-center text-sm tracking-[0.15em] text-goldink/70 dark:text-gold/70">
             {content.rsvp.subheading}
           </p>
 
@@ -51,7 +44,7 @@ export default function Rsvp() {
                   name={f.name}
                   placeholder={f.label}
                   rows={3}
-                  className="w-full resize-none border-0 border-b border-gold/30 bg-transparent px-1 py-2 text-[#f6efe0] placeholder:text-[#f6efe0]/40 focus:border-gold focus:outline-none"
+                  className={`resize-none ${fieldClass}`}
                 />
               ) : (
                 <input
@@ -59,7 +52,7 @@ export default function Rsvp() {
                   name={f.name}
                   type={f.type}
                   placeholder={f.label}
-                  className="w-full border-0 border-b border-gold/30 bg-transparent px-1 py-2 text-[#f6efe0] placeholder:text-[#f6efe0]/40 focus:border-gold focus:outline-none"
+                  className={fieldClass}
                 />
               )
             )}
@@ -69,7 +62,7 @@ export default function Rsvp() {
                 <button
                   key={opt}
                   type="submit"
-                  className="rounded-full border border-gold/50 px-6 py-2 text-sm tracking-wide text-gold-light transition-colors hover:bg-gold/15"
+                  className="rounded-full border px-6 py-2 text-sm tracking-wide transition-colors border-goldink/50 text-goldink hover:bg-goldink/10 dark:border-gold/50 dark:text-gold-light dark:hover:bg-gold/15"
                 >
                   {opt}
                 </button>

@@ -1,30 +1,48 @@
 /**
- * SceneCanvas — the ONE persistent WebGL context for the whole site.
+ * SceneCanvas — the single persistent WebGL context, fixed full-viewport behind
+ * the scrolling HTML. It renders ONE scene (the hero world) directly — no drei
+ * <View>/scissor tracking, which was mis-aligned under ScrollSmoother's
+ * transforms and caused the envelope to vanish + a golden smear on scroll.
  *
- * Instead of a <Canvas> per section (many GL contexts → jank), we mount a
- * single fixed, full-viewport canvas and use drei's <View> to portal each
- * section's scene into the screen region tracked by that section's DOM box.
- * Each <Section> renders a <View> (see Section.tsx); here we just composite
- * them with <View.Port/> and apply the Mobile-First dpr cap.
+ * The canvas element's opacity fades from 1 → 0 across the hero's scroll range
+ * (using the shared scroll store) so the hero 3D doesn't bleed behind the
+ * later, HTML-only sections.
  */
+import { useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { View, Preload } from '@react-three/drei';
+import HeroWorld from './HeroWorld';
 import { dprRange } from '../config/device';
 import { CAMERA } from '../config/depthMap';
+import { useScrollProgress } from '../hooks/useScrollProgress';
+
+// Hero occupies the first section of six; fade the canvas out as it is scrolled
+// past. The page has 6 sections → hero ends around 1/6 of total progress; fade
+// across the back half of that so it lingers through the hero, then clears.
+const FADE_START = 0.06;
+const FADE_END = 0.16;
 
 export default function SceneCanvas() {
+  const progress = useScrollProgress();
+
+  const opacity = useMemo(() => {
+    if (progress <= FADE_START) return 1;
+    if (progress >= FADE_END) return 0;
+    return 1 - (progress - FADE_START) / (FADE_END - FADE_START);
+  }, [progress]);
+
   return (
-    <Canvas
+    <div
       className="scene-canvas"
-      dpr={dprRange()}
-      eventSource={typeof document !== 'undefined' ? document.body : undefined}
-      eventPrefix="client"
-      camera={{ position: [0, 0, CAMERA.start], fov: CAMERA.fov }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      style={{ opacity, transition: 'opacity 0.15s linear' }}
+      aria-hidden
     >
-      {/* Each Section's <View> renders here, scissored to its tracked box. */}
-      <View.Port />
-      <Preload all />
-    </Canvas>
+      <Canvas
+        dpr={dprRange()}
+        camera={{ position: [0, 0, CAMERA.start], fov: CAMERA.fov }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      >
+        <HeroWorld />
+      </Canvas>
+    </div>
   );
 }

@@ -19,14 +19,16 @@ export default function Location() {
       <div ref={ref} className="mx-auto w-full max-w-3xl px-6">
         <h2
           data-reveal
-          className="mb-8 text-center font-serif text-4xl sm:text-6xl text-gold-light text-glow-gold"
+          className="mb-8 text-center font-serif text-4xl sm:text-6xl text-goldink text-glow-gold dark:text-gold-light"
         >
           Find Us
         </h2>
         <div data-reveal className="glass overflow-hidden rounded-3xl p-3">
           <div className="mb-3 px-3 pt-2 text-center">
-            <p className="font-serif text-2xl text-gold-light">{content.location.label}</p>
-            <p className="text-sm text-[#f6efe0]/70">{content.location.address}</p>
+            <p className="font-serif text-2xl text-goldink dark:text-gold-light">
+              {content.location.label}
+            </p>
+            <p className="text-sm text-ink-700 dark:text-[#f6efe0]/70">{content.location.address}</p>
           </div>
           <iframe
             title="Venue location"

@@ -9,21 +9,32 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { PARTICLE_COUNT } from '../config/device';
+import type { Theme } from '../hooks/useTheme';
 
 type Props = {
   count?: number;
   radius?: number;
   color?: string;
   size?: number;
+  /**
+   * Theme drives blending: additive light-gold glows on the dark night sky,
+   * but additive washes out to invisible on ivory — so light mode uses normal
+   * blending with a deeper gold. Explicit color/size still override.
+   */
+  theme?: Theme;
 };
 
 export default function GoldParticles({
   count = PARTICLE_COUNT.goldDust(),
   radius = 9,
-  color = '#f3d98b',
-  size = 0.045,
+  color,
+  size,
+  theme = 'dark',
 }: Props) {
   const pointsRef = useRef<THREE.Points>(null);
+  const isDark = theme === 'dark';
+  const resolvedColor = color ?? (isDark ? '#f3d98b' : '#b8902e');
+  const resolvedSize = size ?? (isDark ? 0.045 : 0.05);
 
   // Stable random distribution in a sphere + a per-point phase for drift.
   const { positions, phases } = useMemo(() => {
@@ -70,13 +81,13 @@ export default function GoldParticles({
         />
       </bufferGeometry>
       <pointsMaterial
-        color={color}
-        size={size}
+        color={resolvedColor}
+        size={resolvedSize}
         sizeAttenuation
         transparent
-        opacity={0.9}
+        opacity={isDark ? 0.9 : 0.55}
         depthWrite={false}
-        blending={THREE.AdditiveBlending}
+        blending={isDark ? THREE.AdditiveBlending : THREE.NormalBlending}
       />
     </points>
   );

@@ -35,10 +35,10 @@ export default function CountdownTimer({ date }: { date: string }) {
     <div className="flex items-center justify-center gap-4 sm:gap-7">
       {units.map(([label, value]) => (
         <div key={label} className="flex flex-col items-center">
-          <span className="font-serif text-3xl sm:text-5xl text-gold-light text-glow-gold tabular-nums">
+          <span className="font-serif text-3xl sm:text-5xl tabular-nums text-glow-gold text-goldink dark:text-gold-light">
             {String(value).padStart(2, '0')}
           </span>
-          <span className="mt-1 text-[10px] sm:text-xs uppercase tracking-[0.25em] text-gold/70">
+          <span className="mt-1 text-[10px] sm:text-xs uppercase tracking-[0.25em] text-goldink/70 dark:text-gold/70">
             {label}
           </span>
         </div>

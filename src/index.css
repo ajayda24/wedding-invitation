@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
+}
+html.dark {
   color-scheme: dark;
 }
 
@@ -10,11 +13,17 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: #05060f;
-  color: #f4efe1;
+  /* Light (ivory) is the default; dark restores the night sky. */
+  background: #fbf7ee;
+  color: #3a2e22;
   font-family: 'DM Sans', sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+html.dark body {
+  background: #05060f;
+  color: #f4efe1;
 }
 
 /* GSAP ScrollSmoother roots. The wrapper is fixed; the content scrolls. */
@@ -57,13 +66,23 @@ body {
 
 @layer utilities {
   .text-glow-gold {
+    text-shadow: 0 0 18px rgba(154, 116, 32, 0.25);
+  }
+  html.dark .text-glow-gold {
     text-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
   }
+  /* Glassmorphism — light variant by default, night variant under .dark. */
   .glass {
-    background: rgba(16, 19, 41, 0.55);
+    background: rgba(255, 252, 245, 0.55);
     backdrop-filter: blur(14px) saturate(120%);
     -webkit-backdrop-filter: blur(14px) saturate(120%);
+    border: 1px solid rgba(154, 116, 32, 0.28);
+    box-shadow: 0 10px 40px -12px rgba(90, 74, 54, 0.25);
+  }
+  html.dark .glass {
+    background: rgba(16, 19, 41, 0.55);
     border: 1px solid rgba(212, 175, 55, 0.25);
+    box-shadow: none;
   }
 }
 

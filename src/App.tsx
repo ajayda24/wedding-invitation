@@ -15,6 +15,7 @@ import {
 } from './config/gsap';
 import { setScrollProgress } from './hooks/useScrollProgress';
 import SceneCanvas from './three/SceneCanvas';
+import ThemeToggle from './components/ThemeToggle';
 import Hero from './sections/Hero';
 import EventDetails from './sections/EventDetails';
 import CoupleStory from './sections/CoupleStory';
@@ -63,6 +64,9 @@ export default function App() {
     <>
       {/* Dev-only Leva controls; excluded from the prod UI. */}
       <Leva hidden={!import.meta.env.DEV} collapsed />
+
+      {/* Light/dark toggle (fixed, above the canvas). */}
+      <ThemeToggle />
 
       {/* Fixed behind everything: the single R3F canvas. */}
       <SceneCanvas />
